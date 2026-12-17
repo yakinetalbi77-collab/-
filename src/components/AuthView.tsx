@@ -264,65 +264,31 @@ export function AuthView({
           >
             <div className="space-y-6">
               {/* Header */}
-              <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-[#8F6B30]">
-                  الدخول الآمن إلى الحساب
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-[#8F6B30]">
+                    الدخول الآمن إلى الحساب
+                  </div>
+                  <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#102A30] text-balance">
+                    {mode === 'login'
+                      ? 'مرحباً بعودتك إلى مسار'
+                      : 'إنشاء حساب موثق بالهوية الوطنية'}
+                  </h1>
+                  <p className="text-sm text-[#4A6066] leading-relaxed">
+                    {mode === 'login'
+                      ? 'سجّل دخولك لمتابعة طلبات الشراء من الصين والخارج أو إدارة رحلات السفر والصفقات الجارية.'
+                      : 'أكمل بياناتك الشخصية، حدد صفتك كتاجر أو مسافر، وأرفق صورة بطاقة التعريف الوطنية لتفعيل حسابك.'}
+                  </p>
                 </div>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#102A30] text-balance">
-                  {mode === 'login'
-                    ? 'مرحباً بعودتك إلى مسار'
-                    : 'إنشاء حساب موثق بالهوية الوطنية'}
-                </h1>
-                <p className="text-sm text-[#4A6066] leading-relaxed">
-                  {mode === 'login'
-                    ? 'سجّل دخولك لمتابعة طلبات الشراء من الصين والخارج أو إدارة رحلات السفر والصفقات الجارية.'
-                    : 'أكمل بياناتك الشخصية، حدد صفتك كتاجر أو مسافر، وأرفق صورة بطاقة التعريف الوطنية لتفعيل حسابك.'}
-                </p>
-              </div>
-
-              {/* Instant 1-Click Start Bar */}
-              <div className="p-4 rounded-xl bg-[#FAF8F3] border border-[#E6DFD1] space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#102A30]">
-                    ابدأ فوراً بنقرة واحدة (بدون تعبئة نموذج)
-                  </span>
-                  {onContinueAsGuest && (
-                    <button
-                      type="button"
-                      onClick={onContinueAsGuest}
-                      className="text-xs font-semibold text-[#114B55] hover:underline whitespace-nowrap"
-                    >
-                      تصفح السوق كزائر ➔
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {accounts.slice(0, 2).map((acc) => (
-                    <button
-                      key={`top-quick-${acc.id}`}
-                      type="button"
-                      onClick={() => onLoginSuccess(acc)}
-                      className="text-right p-3 rounded-lg border border-[#D8CFC0] bg-white hover:border-[#114B55] transition-colors flex items-center justify-between gap-2 group"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {acc.activeRole === 'merchant' ? (
-                          <Store className="w-4 h-4 text-[#114B55] shrink-0" />
-                        ) : (
-                          <Plane className="w-4 h-4 text-[#8F6B30] shrink-0" />
-                        )}
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-[#102A30] truncate">
-                            {acc.activeRole === 'merchant'
-                              ? `دخول تاجر: ${acc.name}`
-                              : `دخول مسافر: ${acc.name}`}
-                          </div>
-                          <div className="text-[11px] text-[#4A6066]">{acc.city} · حساب موثق</div>
-                        </div>
-                      </div>
-                      <ArrowLeft className="w-3.5 h-3.5 text-[#4A6066] group-hover:text-[#114B55] shrink-0" />
-                    </button>
-                  ))}
-                </div>
+                {onContinueAsGuest && (
+                  <button
+                    type="button"
+                    onClick={onContinueAsGuest}
+                    className="text-xs font-semibold text-[#114B55] hover:underline whitespace-nowrap shrink-0 pt-1"
+                  >
+                    تصفح السوق كزائر ➔
+                  </button>
+                )}
               </div>
 
               {/* Segmented Mode Switch */}
@@ -421,47 +387,6 @@ export function AuthView({
                       <ArrowLeft className="w-4 h-4" />
                     </button>
                   </form>
-
-                  {/* Quick Verified Accounts */}
-                  <div className="pt-5 border-t border-[#E6DFD1] space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#102A30]">
-                        دخول سريع بحساب تجريبي موثق
-                      </span>
-                      <span className="text-[#4A6066]">اختر الصفة للمعاينة الفورية</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {accounts.slice(0, 2).map((acc) => (
-                        <button
-                          key={acc.id}
-                          type="button"
-                          onClick={() => onLoginSuccess(acc)}
-                          className="text-right p-4 rounded-xl border border-[#E6DFD1] bg-[#FAF8F3] hover:bg-white hover:border-[#C7A163] hover:shadow-xs transition-all group flex items-start justify-between gap-3"
-                        >
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold text-[#8F6B30] flex items-center gap-1.5">
-                              {acc.activeRole === 'merchant' ? (
-                                <Store className="w-3.5 h-3.5 text-[#114B55]" />
-                              ) : (
-                                <Plane className="w-3.5 h-3.5 text-[#8F6B30]" />
-                              )}
-                              <span>
-                                {acc.activeRole === 'merchant' ? 'حساب تاجر موثق' : 'حساب مسافر موثق'}
-                              </span>
-                            </div>
-                            <div className="text-sm font-bold text-[#102A30] mt-1 truncate">
-                              {acc.name}
-                            </div>
-                            <div className="text-[11px] text-[#4A6066] font-mono tabular-nums mt-0.5">
-                              هوية: {acc.nationalIdNumber} · {acc.city}
-                            </div>
-                          </div>
-                          <ArrowLeft className="w-4 h-4 text-[#4A6066] group-hover:text-[#114B55] shrink-0 mt-1 transition-colors" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleRegisterSubmit} className="space-y-4">

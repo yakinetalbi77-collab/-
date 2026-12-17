@@ -69,7 +69,6 @@ import {
 import { AnimatedBlueBackground } from './components/AnimatedBlueBackground';
 import { MasarMapsProvider } from './components/MasarMapsProvider';
 import { TradeCorridorsMap } from './components/TradeCorridorsMap';
-import { QuickAuthModal } from './components/QuickAuthModal';
 import { ContactsWorkspace } from './components/ContactsWorkspace';
 import { computeTrustMetrics } from './utils/trustScore';
 import {
@@ -168,7 +167,6 @@ export default function App() {
     INITIAL_DEALS[0]?.id ?? null,
   );
   const [profileModalOpen, setProfileModalOpen] = useState(false);
-  const [quickAuthOpen, setQuickAuthOpen] = useState(false);
   const [showQuickGuide, setShowQuickGuide] = useState(false);
   const [quotaExceeded, setQuotaExceeded] = useState(false);
 
@@ -416,7 +414,7 @@ export default function App() {
 
   const requireAuth = () => {
     if (!currentAccount) {
-      setQuickAuthOpen(true);
+      setGuestPreview(false);
       return false;
     }
     return true;
@@ -1158,11 +1156,11 @@ export default function App() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setQuickAuthOpen(true)}
+                    onClick={() => setGuestPreview(false)}
                     className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#114B55] bg-[#F5EFE3] hover:bg-[#EDE3D0] rounded-lg transition-colors whitespace-nowrap"
                   >
                     <IdCard className="w-4 h-4" />
-                    <span>دخول سريع بنقرة واحدة للمشاركة</span>
+                    <span>تسجيل الدخول للمشاركة</span>
                   </button>
                 )}
 
@@ -1896,17 +1894,6 @@ export default function App() {
           }}
         />
       )}
-
-      <QuickAuthModal
-        isOpen={quickAuthOpen}
-        accounts={accounts}
-        onClose={() => setQuickAuthOpen(false)}
-        onQuickLogin={(account) => {
-          setCurrentUserId(account.id);
-          setGuestPreview(false);
-        }}
-        onOpenFullAuth={() => setGuestPreview(false)}
-      />
 
       {/* Mobile Bottom Thumb Navigation Bar (under 15% height cap) */}
       <nav
