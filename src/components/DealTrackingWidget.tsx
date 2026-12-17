@@ -3,12 +3,14 @@ import {
   CheckCircle2,
   Clock,
   Edit3,
+  Globe2,
   MapPin,
   Plane,
   Radio,
   RefreshCw,
   Truck,
 } from 'lucide-react';
+import { DealRouteMap } from './DealRouteMap';
 import {
   Deal,
   DealTrackingInfo,
@@ -60,6 +62,7 @@ export function DealTrackingWidget({
   const [isEditing, setIsEditing] = useState(false);
   const [autoLiveSync, setAutoLiveSync] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [showRouteMap, setShowRouteMap] = useState(false);
 
   // Edit form state initialized from active tracking when editor opens
   const [transportMode, setTransportMode] = useState<TransportMode>(tracking.transportMode);
@@ -308,11 +311,31 @@ export function DealTrackingWidget({
             <MapPin className="w-3.5 h-3.5 text-[#8F6B30] shrink-0" />
             <span>{tracking.lastLocation}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#114B55] font-semibold">
-            <Clock className="w-3.5 h-3.5 shrink-0" />
-            <span>{tracking.estimatedArrivalLabel}</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#114B55] font-semibold">
+              <Clock className="w-3.5 h-3.5 shrink-0" />
+              <span>{tracking.estimatedArrivalLabel}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowRouteMap((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold text-[#114B55] bg-white hover:bg-[#F5EFE3] border border-[#D8CFC0] rounded-md transition-colors whitespace-nowrap"
+            >
+              <Globe2 className="w-3.5 h-3.5 text-[#8F6B30]" />
+              <span>
+                {showRouteMap ? 'إخفاء خريطة المسار' : 'خريطة المسار (Google Maps)'}
+              </span>
+            </button>
+          </div>
         </div>
+
+        {showRouteMap && (
+          <DealRouteMap
+            tracking={tracking}
+            country={deal.country}
+            targetCity={deal.targetCity}
+          />
+        )}
       </div>
 
       {/* Inline Editor for Flight/Courier Telemetry */}

@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
+  Globe2,
+  HelpCircle,
   IdCard,
   LogOut,
+  MessageSquare,
+  PackageSearch,
+  Plane,
+  Radar,
   Search,
   ShieldCheck,
   Sparkles,
   UserCheck,
+  X,
 } from 'lucide-react';
 import {
   CATEGORIES,
@@ -60,6 +67,10 @@ import {
   FeatureShowcaseHub,
 } from './components/FeatureShowcaseHub';
 import { AnimatedBlueBackground } from './components/AnimatedBlueBackground';
+import { MasarMapsProvider } from './components/MasarMapsProvider';
+import { TradeCorridorsMap } from './components/TradeCorridorsMap';
+import { QuickAuthModal } from './components/QuickAuthModal';
+import { ContactsWorkspace } from './components/ContactsWorkspace';
 import { computeTrustMetrics } from './utils/trustScore';
 import {
   buildDefaultDealTracking,
@@ -67,7 +78,7 @@ import {
   TRACKING_STATUS_META,
 } from './utils/dealTracking';
 
-type WorkspaceTab = 'requests' | 'trips' | 'feed' | 'deals' | 'tools';
+type WorkspaceTab = 'requests' | 'trips' | 'map' | 'feed' | 'deals' | 'contacts' | 'tools';
 type SortOption = 'latest' | 'commission_desc' | 'weight_desc';
 
 const STORAGE_KEYS = {
@@ -95,11 +106,14 @@ function loadFromStorage<T>(key: string, fallback: T): T {
 export default function App() {
   const [requests, setRequests] = useState<SourcingRequest[]>(() => {
     const stored = loadFromStorage(STORAGE_KEYS.requests, INITIAL_REQUESTS);
-    const seedImages = new Map(INITIAL_REQUESTS.map((r) => [r.id, r.imageUrl]));
-    return stored.map((item) => {
-      const latestSeedImage = seedImages.get(item.id);
-      return latestSeedImage ? { ...item, imageUrl: latestSeedImage } : item;
+    const seedById = new Map(INITIAL_REQUESTS.map((r) => [r.id, r]));
+    const updatedStored = stored.map((item) => {
+      const latestSeed = seedById.get(item.id);
+      return latestSeed ? { ...item, imageUrl: latestSeed.imageUrl } : item;
     });
+    const existingIds = new Set(updatedStored.map((r) => r.id));
+    const missingSeeded = INITIAL_REQUESTS.filter((r) => !existingIds.has(r.id));
+    return missingSeeded.length > 0 ? [...updatedStored, ...missingSeeded] : updatedStored;
   });
   const [trips, setTrips] = useState<TravelerTrip[]>(() => {
     const stored = loadFromStorage(STORAGE_KEYS.trips, INITIAL_TRIPS);
@@ -154,6 +168,15 @@ export default function App() {
     INITIAL_DEALS[0]?.id ?? null,
   );
   const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [quickAuthOpen, setQuickAuthOpen] = useState(false);
+  const [showQuickGuide, setShowQuickGuide] = useState(false);
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handleQuota = () => setQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', handleQuota);
+    return () => window.removeEventListener('gmp-quota-exceeded', handleQuota);
+  }, []);
 
   useEffect(() => {
     try {
@@ -393,7 +416,7 @@ export default function App() {
 
   const requireAuth = () => {
     if (!currentAccount) {
-      setGuestPreview(false);
+      setQuickAuthOpen(true);
       return false;
     }
     return true;
@@ -709,25 +732,50 @@ export default function App() {
     scrollToSection(action);
   };
 
+  const quotaBanner = quotaExceeded ? (
+    <div
+      dir="ltr"
+      className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm"
+    >
+      <span>
+        Google Maps Platform quota reached. If you are the app owner, visit{' '}
+        <a
+          href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline font-semibold text-amber-950 hover:text-amber-800"
+        >
+          maps developer site
+        </a>{' '}
+        for instructions to update your account.
+      </span>
+    </div>
+  ) : null;
+
   if (!currentAccount && !guestPreview) {
     return (
-      <AuthView
-        accounts={accounts}
-        onLoginSuccess={(account) => {
-          setCurrentUserId(account.id);
-          setGuestPreview(false);
-        }}
-        onRegisterSuccess={(newAccount) => {
-          setAccounts((prev) => [newAccount, ...prev]);
-          setCurrentUserId(newAccount.id);
-          setGuestPreview(false);
-        }}
-        onContinueAsGuest={() => setGuestPreview(true)}
-      />
+      <MasarMapsProvider>
+        {quotaBanner}
+        <AuthView
+          accounts={accounts}
+          onLoginSuccess={(account) => {
+            setCurrentUserId(account.id);
+            setGuestPreview(false);
+          }}
+          onRegisterSuccess={(newAccount) => {
+            setAccounts((prev) => [newAccount, ...prev]);
+            setCurrentUserId(newAccount.id);
+            setGuestPreview(false);
+          }}
+          onContinueAsGuest={() => setGuestPreview(true)}
+        />
+      </MasarMapsProvider>
     );
   }
 
   return (
+    <MasarMapsProvider>
+    {quotaBanner}
     <div className="relative min-h-screen text-[#102A30] flex flex-col">
       <AnimatedBlueBackground />
       <div className="relative z-10 flex-1 flex flex-col">
@@ -750,14 +798,16 @@ export default function App() {
             </span>
           </a>
 
-          {/* Zone 2: 4 clean single-line navigation links */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A6066]">
+          {/* Zone 2: Clean single-line navigation links */}
+          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#4A6066]">
             {(
               [
                 { key: 'requests', label: 'طلبات التجار' },
                 { key: 'trips', label: 'الرحلات المتاحة' },
+                { key: 'map', label: 'خريطة الأسواق' },
                 { key: 'feed', label: 'العروض والتغريدات' },
-                { key: 'tools', label: 'الأدوات والحاسبات' },
+                { key: 'contacts', label: 'جهات الاتصال' },
+                { key: 'tools', label: 'الأدوات' },
               ] as Array<{ key: WorkspaceTab; label: string }>
             ).map((item) => (
               <button
@@ -991,6 +1041,17 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => setActiveTab('map')}
+                  className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                    activeTab === 'map'
+                      ? 'bg-white text-[#114B55] shadow-xs'
+                      : 'text-[#4A6066] hover:text-[#114B55]'
+                  }`}
+                >
+                  خريطة الأسواق والمسارات
+                </button>
+                <button
+                  type="button"
                   onClick={() => setActiveTab('feed')}
                   className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === 'feed'
@@ -1010,6 +1071,17 @@ export default function App() {
                   }`}
                 >
                   صفقاتي والتتبع ({deals.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contacts')}
+                  className={`px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                    activeTab === 'contacts'
+                      ? 'bg-white text-[#114B55] shadow-xs'
+                      : 'text-[#4A6066] hover:text-[#114B55]'
+                  }`}
+                >
+                  جهات الاتصال والموردين
                 </button>
                 <button
                   type="button"
@@ -1086,15 +1158,142 @@ export default function App() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setGuestPreview(false)}
+                    onClick={() => setQuickAuthOpen(true)}
                     className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#114B55] bg-[#F5EFE3] hover:bg-[#EDE3D0] rounded-lg transition-colors whitespace-nowrap"
                   >
                     <IdCard className="w-4 h-4" />
-                    <span>سجّل دخولك وأرفق بطاقة التعريف للمشاركة</span>
+                    <span>دخول سريع بنقرة واحدة للمشاركة</span>
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowQuickGuide((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap ${
+                    showQuickGuide
+                      ? 'bg-[#114B55] text-white border-[#114B55]'
+                      : 'bg-white text-[#114B55] border-[#D8CFC0] hover:border-[#C7A163]'
+                  }`}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>كيف تستخدم المنصة؟</span>
+                </button>
               </div>
             </div>
+
+            {/* Role-Guided Quick Action Strip ("What do you want to do next?") */}
+            <div className="pt-3 border-t border-[#F0EAE0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-[#102A30]">
+                  {userProfile.activeRole === 'merchant'
+                    ? 'اختصارات التاجر السريعة:'
+                    : 'اختصارات المسافر السريعة:'}
+                </span>
+                {userProfile.activeRole === 'merchant' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPublish('request')}
+                      className="px-2.5 py-1 font-semibold text-white bg-[#114B55] hover:bg-[#0D3B43] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      1. اطلب بضاعة الآن
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('trips')}
+                      className="px-2.5 py-1 font-semibold text-[#102A30] bg-[#FAF8F3] hover:bg-[#F5EFE3] border border-[#E6DFD1] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      2. اختر مسافراً متاحاً
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('tools')}
+                      className="px-2.5 py-1 font-semibold text-[#8F6B30] bg-[#FAF5EB] hover:bg-[#F5EFE3] border border-[#E5C891] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      3. احسب الجمارك والضريبة
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPublish('trip')}
+                      className="px-2.5 py-1 font-semibold text-white bg-[#114B55] hover:bg-[#0D3B43] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      1. أعلن عن رحلتك ووزنك
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('requests')}
+                      className="px-2.5 py-1 font-semibold text-[#102A30] bg-[#FAF8F3] hover:bg-[#F5EFE3] border border-[#E6DFD1] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      2. قدّم عرضاً على الطلبات
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('tools')}
+                      className="px-2.5 py-1 font-semibold text-[#8F6B30] bg-[#FAF5EB] hover:bg-[#F5EFE3] border border-[#E5C891] rounded-md transition-colors whitespace-nowrap"
+                    >
+                      3. احسب أرباح الحقيبة
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contacts')}
+                  className="text-xs font-semibold text-[#8F6B30] hover:underline self-start sm:self-auto whitespace-nowrap"
+                >
+                  دفتر الموردين عبر Google Contacts ➔
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('map')}
+                  className="text-xs font-semibold text-[#114B55] hover:underline self-start sm:self-auto whitespace-nowrap"
+                >
+                  استكشف المدن على خريطة Google ➔
+                </button>
+              </div>
+            </div>
+
+            {showQuickGuide && (
+              <div className="p-4 rounded-xl bg-[#FAF8F3] border border-[#C7A163] space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-bold text-[#102A30]">
+                    دليل الاستخدام السريع في 3 خطوات بسيطة
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowQuickGuide(false)}
+                    aria-label="إغلاق الدليل"
+                    className="p-1 text-[#4A6066] hover:text-[#102A30] rounded"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="p-3 rounded-lg bg-white border border-[#E6DFD1] space-y-1">
+                    <div className="font-bold text-[#114B55]">1. اختر أو انشر طلبك</div>
+                    <p className="text-[#4A6066] leading-relaxed">
+                      كتاجر، انشر مواصفات البضاعة أو استخدم القوالب الجاهزة؛ وكمسافر، أعلن عن رحلتك والوزن الفارغ.
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white border border-[#E6DFD1] space-y-1">
+                    <div className="font-bold text-[#114B55]">2. تفاوض واحجز بأمان</div>
+                    <p className="text-[#4A6066] leading-relaxed">
+                      تقدّم بعرض على الطلب أو احجز مساحة مع المسافر مباشرة، ويتم حفظ المبلغ بالضمان المالي حتى التسليم.
+                    </p>
+                  </div>
+                  <div className="p-3 rounded-lg bg-white border border-[#E6DFD1] space-y-1">
+                    <div className="font-bold text-[#114B55]">3. تابع الشحنة لحظياً</div>
+                    <p className="text-[#4A6066] leading-relaxed">
+                      تواصل داخل الصفقة وتابع الفحص بالفيديو ومسار الرحلة على الخريطة حتى الاستلام النهائي.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {(activeTab === 'requests' || activeTab === 'trips') && (
               <>
@@ -1181,6 +1380,72 @@ export default function App() {
           {/* Tab 1: Merchant Sourcing Requests */}
           {activeTab === 'requests' && (
             <div className="space-y-5">
+              {/* 1-Click Quick Country Filter Bar for Requests */}
+              <div className="bg-white/95 backdrop-blur-sm border border-white/25 rounded-xl px-4 py-3 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {COUNTRIES.map((country) => (
+                      <button
+                        key={`req-quick-${country}`}
+                        type="button"
+                        onClick={() => setSelectedCountry(country)}
+                        className={`px-3 py-1 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap ${
+                          selectedCountry === country
+                            ? 'bg-[#114B55] text-white border-[#114B55]'
+                            : 'bg-[#FAF8F3] text-[#4A6066] border-[#E6DFD1] hover:border-[#C7A163] hover:text-[#102A30]'
+                        }`}
+                      >
+                        {country === 'الكل' ? 'كل الدول' : country}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-3 text-xs">
+                    <span className="text-[#4A6066] font-mono tabular-nums">
+                      عرض {filteredRequests.length} من {requests.length} طلب
+                    </span>
+                    {(selectedCountry !== 'الكل' ||
+                      selectedCategory !== 'الكل' ||
+                      searchQuery.trim() !== '') && (
+                      <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="text-[#114B55] font-semibold hover:underline whitespace-nowrap"
+                      >
+                        مسح التصفية
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* 1-Click All Product Categories Browser Strip */}
+                <div className="pt-2 border-t border-[#F0EAE0] flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  {CATEGORIES.map((category) => {
+                    const count =
+                      category === 'الكل'
+                        ? requests.length
+                        : requests.filter((r) => r.category === category).length;
+                    const active = selectedCategory === category;
+                    return (
+                      <button
+                        key={`cat-quick-${category}`}
+                        type="button"
+                        onClick={() => setSelectedCategory(category)}
+                        className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 font-mono tabular-nums ${
+                          active
+                            ? 'bg-[#0B354D] text-[#E5C891] border-[#0B354D]'
+                            : 'bg-white text-[#4A6066] border-[#E6DFD1] hover:border-[#114B55] hover:text-[#102A30]'
+                        }`}
+                      >
+                        <span className="font-sans">
+                          {category === 'الكل' ? 'جميع المنتجات' : category}
+                        </span>{' '}
+                        <span className="opacity-75">({count})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <CustomsTaxCalculator
                 requests={requests}
                 defaultExpanded={false}
@@ -1322,6 +1587,26 @@ export default function App() {
             />
           )}
 
+          {/* Interactive Google Maps Trade Corridors & Market Explorer */}
+          {activeTab === 'map' && (
+            <TradeCorridorsMap
+              requests={requests.filter((r) => r.status === 'open')}
+              trips={trips}
+              initialLayer="all"
+              selectedCountry={selectedCountry}
+              onSelectRequest={(req) => {
+                if (requireAuth()) setInspectedRequest(req);
+              }}
+              onSelectTrip={(trip) => {
+                if (requireAuth()) setInspectedTrip(trip);
+              }}
+              onFilterByCountry={(country, targetTab) => {
+                setSelectedCountry(country);
+                setActiveTab(targetTab);
+              }}
+            />
+          )}
+
           {/* Tab 3: Offers & Tweets Feed */}
           {activeTab === 'feed' && (
             <OffersFeedWorkspace
@@ -1365,7 +1650,14 @@ export default function App() {
             />
           )}
 
-          {/* Tab 4: Smart Tools & Calculators Hub */}
+          {/* Tab 5: Google Contacts & Suppliers Directory */}
+          {activeTab === 'contacts' && (
+            <ContactsWorkspace
+              onCreateRequestFromContact={handleUseAiDraft}
+            />
+          )}
+
+          {/* Tab 6: Smart Tools & Calculators Hub */}
           {activeTab === 'tools' && (
             <div className="space-y-6">
               <div className="bg-[#114B55] text-white border border-[#114B55] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -1471,7 +1763,7 @@ export default function App() {
       </main>
 
       {/* Deep Oceanic Blue Footer */}
-      <footer className="bg-[#051326]/95 text-sky-100 border-t border-white/15">
+      <footer className="bg-[#051326]/95 text-sky-100 border-t border-white/15 pb-16 md:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-3">
             <img
@@ -1500,6 +1792,13 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => scrollToSection('map')}
+              className="hover:text-white transition-colors"
+            >
+              خريطة الأسواق
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection('feed')}
               className="hover:text-white transition-colors"
             >
@@ -1511,6 +1810,13 @@ export default function App() {
               className="hover:text-white transition-colors"
             >
               صفقاتي والتتبع
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('contacts')}
+              className="hover:text-white transition-colors"
+            >
+              جهات الاتصال
             </button>
             <button
               type="button"
@@ -1590,7 +1896,50 @@ export default function App() {
           }}
         />
       )}
+
+      <QuickAuthModal
+        isOpen={quickAuthOpen}
+        accounts={accounts}
+        onClose={() => setQuickAuthOpen(false)}
+        onQuickLogin={(account) => {
+          setCurrentUserId(account.id);
+          setGuestPreview(false);
+        }}
+        onOpenFullAuth={() => setGuestPreview(false)}
+      />
+
+      {/* Mobile Bottom Thumb Navigation Bar (under 15% height cap) */}
+      <nav
+        aria-label="التنقل السريع"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-[#E6DFD1] grid grid-cols-5"
+      >
+        {(
+          [
+            { key: 'requests', label: 'الطلبات', Icon: PackageSearch },
+            { key: 'trips', label: 'الرحلات', Icon: Plane },
+            { key: 'map', label: 'الخريطة', Icon: Globe2 },
+            { key: 'feed', label: 'العروض', Icon: MessageSquare },
+            { key: 'deals', label: 'صفقاتي', Icon: Radar },
+          ] as Array<{ key: WorkspaceTab; label: string; Icon: typeof PackageSearch }>
+        ).map(({ key, label, Icon }) => {
+          const active = activeTab === key;
+          return (
+            <button
+              key={`mob-nav-${key}`}
+              type="button"
+              onClick={() => scrollToSection(key)}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${
+                active ? 'text-[#114B55]' : 'text-[#4A6066]'
+              }`}
+            >
+              <Icon className={`w-4 h-4 ${active ? 'text-[#114B55]' : 'text-[#4A6066]'}`} />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
       </div>
     </div>
+    </MasarMapsProvider>
   );
 }

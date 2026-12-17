@@ -280,6 +280,51 @@ export function AuthView({
                 </p>
               </div>
 
+              {/* Instant 1-Click Start Bar */}
+              <div className="p-4 rounded-xl bg-[#FAF8F3] border border-[#E6DFD1] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-[#102A30]">
+                    ابدأ فوراً بنقرة واحدة (بدون تعبئة نموذج)
+                  </span>
+                  {onContinueAsGuest && (
+                    <button
+                      type="button"
+                      onClick={onContinueAsGuest}
+                      className="text-xs font-semibold text-[#114B55] hover:underline whitespace-nowrap"
+                    >
+                      تصفح السوق كزائر ➔
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {accounts.slice(0, 2).map((acc) => (
+                    <button
+                      key={`top-quick-${acc.id}`}
+                      type="button"
+                      onClick={() => onLoginSuccess(acc)}
+                      className="text-right p-3 rounded-lg border border-[#D8CFC0] bg-white hover:border-[#114B55] transition-colors flex items-center justify-between gap-2 group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {acc.activeRole === 'merchant' ? (
+                          <Store className="w-4 h-4 text-[#114B55] shrink-0" />
+                        ) : (
+                          <Plane className="w-4 h-4 text-[#8F6B30] shrink-0" />
+                        )}
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-[#102A30] truncate">
+                            {acc.activeRole === 'merchant'
+                              ? `دخول تاجر: ${acc.name}`
+                              : `دخول مسافر: ${acc.name}`}
+                          </div>
+                          <div className="text-[11px] text-[#4A6066]">{acc.city} · حساب موثق</div>
+                        </div>
+                      </div>
+                      <ArrowLeft className="w-3.5 h-3.5 text-[#4A6066] group-hover:text-[#114B55] shrink-0" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Segmented Mode Switch */}
               <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#F5EFE3] border border-[#E6DFD1] rounded-xl">
                 <button

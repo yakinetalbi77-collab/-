@@ -1,18 +1,22 @@
 import {
   ArrowUpLeft,
   Calculator,
+  Globe2,
   MessageSquare,
   PackageSearch,
   Plane,
   Radar,
   Sparkles,
+  Users,
 } from 'lucide-react';
 
 export type FeatureActionKey =
   | 'requests'
   | 'trips'
+  | 'map'
   | 'feed'
   | 'deals'
+  | 'contacts'
   | 'assistant'
   | 'tools';
 
@@ -21,7 +25,7 @@ interface FeatureShowcaseHubProps {
   tripsCount: number;
   feedCount: number;
   dealsCount: number;
-  activeTab: 'requests' | 'trips' | 'feed' | 'deals' | 'tools';
+  activeTab: 'requests' | 'trips' | 'map' | 'feed' | 'deals' | 'contacts' | 'tools';
   onTriggerFeature: (action: FeatureActionKey) => void;
 }
 
@@ -201,6 +205,121 @@ export function FeatureShowcaseHub({
               </button>
             );
           })}
+        </div>
+
+        {/* Dedicated Google Integrations Row: Interactive Maps & Google Contacts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <button
+            type="button"
+            onClick={() => onTriggerFeature('map')}
+            className={`w-full text-right p-5 rounded-2xl border transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              activeTab === 'map'
+                ? 'bg-white text-[#102A30] border-[#E5C891]'
+                : 'bg-[#092942]/90 backdrop-blur-sm text-white border-sky-300/30 hover:bg-[#0D395B]'
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <div
+                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                  activeTab === 'map'
+                    ? 'bg-[#114B55] text-[#E5C891]'
+                    : 'bg-white/10 text-[#E5C891] border border-white/15'
+                }`}
+              >
+                <Globe2 className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <div
+                  className={`text-xs font-mono font-semibold ${
+                    activeTab === 'map' ? 'text-[#8F6B30]' : 'text-[#E5C891]'
+                  }`}
+                >
+                  07. · خرائط Google التفاعلية
+                </div>
+                <h3
+                  className={`text-base font-bold ${
+                    activeTab === 'map' ? 'text-[#102A30]' : 'text-white'
+                  }`}
+                >
+                  خريطة المسارات وأسواق الجملة
+                </h3>
+                <p
+                  className={`text-xs leading-relaxed ${
+                    activeTab === 'map' ? 'text-[#4A6066]' : 'text-sky-100/85'
+                  }`}
+                >
+                  استعرض توزّع الرحلات والطلبات وابحث عن الأسواق العالمية عبر Google Maps.
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 self-start sm:self-center ${
+                activeTab === 'map'
+                  ? 'bg-[#114B55] text-white'
+                  : 'bg-[#E5C891] text-[#0A2540]'
+              }`}
+            >
+              <span>{activeTab === 'map' ? 'نشط حالياً' : 'فتح الخريطة'}</span>
+              <ArrowUpLeft className="w-4 h-4" />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onTriggerFeature('contacts')}
+            className={`w-full text-right p-5 rounded-2xl border transition-colors duration-150 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              activeTab === 'contacts'
+                ? 'bg-white text-[#102A30] border-[#E5C891]'
+                : 'bg-[#092942]/90 backdrop-blur-sm text-white border-sky-300/30 hover:bg-[#0D395B]'
+            }`}
+          >
+            <div className="flex items-start gap-3.5">
+              <div
+                className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
+                  activeTab === 'contacts'
+                    ? 'bg-[#114B55] text-[#E5C891]'
+                    : 'bg-white/10 text-[#E5C891] border border-white/15'
+                }`}
+              >
+                <Users className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <div
+                  className={`text-xs font-mono font-semibold ${
+                    activeTab === 'contacts' ? 'text-[#8F6B30]' : 'text-[#E5C891]'
+                  }`}
+                >
+                  08. · Google Contacts
+                </div>
+                <h3
+                  className={`text-base font-bold ${
+                    activeTab === 'contacts' ? 'text-[#102A30]' : 'text-white'
+                  }`}
+                >
+                  دفتر الموردين وجهات الاتصال
+                </h3>
+                <p
+                  className={`text-xs leading-relaxed ${
+                    activeTab === 'contacts' ? 'text-[#4A6066]' : 'text-sky-100/85'
+                  }`}
+                >
+                  اربط جهات اتصالك الفعلية على Google لإدارة الموردين وتحويلهم إلى طلبات شراء.
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 self-start sm:self-center ${
+                activeTab === 'contacts'
+                  ? 'bg-[#114B55] text-white'
+                  : 'bg-[#E5C891] text-[#0A2540]'
+              }`}
+            >
+              <span>{activeTab === 'contacts' ? 'نشط حالياً' : 'فتح جهات الاتصال'}</span>
+              <ArrowUpLeft className="w-4 h-4" />
+            </span>
+          </button>
         </div>
       </div>
     </section>

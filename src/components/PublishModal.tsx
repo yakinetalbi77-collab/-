@@ -25,6 +25,136 @@ interface PublishModalProps {
 const COUNTRY_LIST = COUNTRIES.filter((c): c is CountryOption => c !== 'الكل');
 const CATEGORY_LIST = CATEGORIES.filter((c): c is CategoryOption => c !== 'الكل');
 
+const REQUEST_QUICK_TEMPLATES: Array<{
+  label: string;
+  title: string;
+  country: CountryOption;
+  city: string;
+  market: string;
+  category: CategoryOption;
+  quantity: string;
+  budget: string;
+  commission: string;
+  weight: string;
+  desc: string;
+}> = [
+  {
+    label: 'إلكترونيات شينزين',
+    title: 'شواحن GaN 65W وسماعات لاسلكية (عينات)',
+    country: 'الصين',
+    city: 'شينزين',
+    market: 'سوق هواكيانغبي للإلكترونيات (SEG)',
+    category: 'إلكترونيات',
+    quantity: '30 قطعة مختارة',
+    budget: '1200',
+    commission: '220',
+    weight: '7',
+    desc: 'فحص الشواحن والسماعات بالفيديو من الموزع المعتمد في مبنى SEG والتأكد من مطابقة الكابلات وفاتورة الشراء.',
+  },
+  {
+    label: 'ملابس إسطنبول',
+    title: 'عينات أزياء وملابس قطنية من مرتر',
+    country: 'تركيا',
+    city: 'إسطنبول',
+    market: 'منطقة مرتر وعثمان بيه',
+    category: 'ملابس ومنسوجات',
+    quantity: '35 قطعة مقاسات متنوعة',
+    budget: '950',
+    commission: '170',
+    weight: '12',
+    desc: 'استلام طلبية العينات الجاهزة من المصنع في مرتر، فحص الخياطة وجودة القماش قبل السفر والعودة بها مباشرة.',
+  },
+  {
+    label: 'تغليف وعينات إيوو',
+    title: 'علب تغليف مطبوعة وهدايا من سوق إيوو',
+    country: 'الصين',
+    city: 'إيوو',
+    market: 'سوق الفوتيان التجاري — المنطقة الرابعة',
+    category: 'تغليف وعينات',
+    quantity: '50 عينة تغليف مسطحة',
+    budget: '650',
+    commission: '160',
+    weight: '10',
+    desc: 'مطابقة جودة الطباعة ووزن الورق من موردين محددين في سوق الفوتيان وإحضار العينات مسطحة في الحقيبة.',
+  },
+  {
+    label: 'عطور دبي',
+    title: 'عطور عود فاخرة وسيرومات عناية بالبشرة',
+    country: 'الإمارات',
+    city: 'دبي',
+    market: 'سوق العطور بديرة — دبي',
+    category: 'عطور ومستحضرات تجميل',
+    quantity: '20 عبوة مغلفة للشحن',
+    budget: '1400',
+    commission: '180',
+    weight: '7',
+    desc: 'استلام العطور ومستحضرات العناية من الموزع المعتمد في دبي مع التحقق من التغليف الواقي والفاتورة.',
+  },
+  {
+    label: 'ساعات ونظارات غوانجو',
+    title: 'ساعات ميكانيكية ونظارات شمسية أسيتات',
+    country: 'الصين',
+    city: 'غوانجو',
+    market: 'سوق الساعات والنظارات — شارع زانشي',
+    category: 'ساعات وإكسسوارات',
+    quantity: '25 قطعة مختارة',
+    budget: '1800',
+    commission: '250',
+    weight: '6',
+    desc: 'فحص جودة الحركة والمعدن ومفاصل النظارات الشمسية بالفيديو المباشر قبل الشراء.',
+  },
+];
+
+const TRIP_QUICK_TEMPLATES: Array<{
+  label: string;
+  country: CountryOption;
+  city: string;
+  markets: string;
+  weight: string;
+  minComm: string;
+  percent: string;
+  bio: string;
+}> = [
+  {
+    label: 'رحلة غوانجو وشينزين',
+    country: 'الصين',
+    city: 'غوانجو وشينزين',
+    markets: 'سوق هواكيانغبي، سوق تشونغدا، معرض كانتون',
+    weight: '20',
+    minComm: '150',
+    percent: '11',
+    bio: 'رحلة شراء وفحص ميداني في أسواق غوانجو وشينزين مع توثيق فيديو مباشر وفواتير رسمية.',
+  },
+  {
+    label: 'رحلة إسطنبول الأسبوعية',
+    country: 'تركيا',
+    city: 'إسطنبول',
+    markets: 'مرتر للملابس، عثمان بيه، غراند بازار',
+    weight: '25',
+    minComm: '100',
+    percent: '9',
+    bio: 'زيارة منتظمة لأسواق الجملة في إسطنبول مع إتقان اللغة التركية والتفاوض واستلام الطلبيات.',
+  },
+  {
+    label: 'رحلة دبي السريعة',
+    country: 'الإمارات',
+    city: 'دبي — جبل علي',
+    markets: 'سوق التنين، سوق نايف، جبل علي',
+    weight: '30',
+    minComm: '80',
+    percent: '8',
+    bio: 'استلام وتسليم سريع خلال 48 ساعة من أسواق دبي ومستودعات جبل علي إلى مستودع التاجر.',
+  },
+];
+
+const QUICK_CITY_BY_COUNTRY: Record<CountryOption, string[]> = {
+  الصين: ['شينزين', 'غوانجو', 'إيوو'],
+  تركيا: ['إسطنبول', 'بورصة'],
+  الإمارات: ['دبي', 'جبل علي'],
+  إيطاليا: ['ميلانو', 'روما'],
+  ألمانيا: ['ميونخ', 'فرانكفورت'],
+};
+
 function formatDraftDescription(draft: AiSourcingDraft): string {
   const parts = [draft.description.trim()];
   if (draft.inspectionChecklist?.length > 0) {
@@ -283,6 +413,36 @@ export function PublishModal({
 
         {mode === 'request' ? (
           <form onSubmit={handleRequestSubmit} className="p-6 space-y-4">
+            {!initialDraft && (
+              <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#E6DFD1] space-y-2">
+                <div className="text-xs font-semibold text-[#102A30]">
+                  تعبئة سريعة بنقرة واحدة (قوالب جاهزة):
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {REQUEST_QUICK_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() => {
+                        setReqTitle(tpl.title);
+                        setReqCountry(tpl.country);
+                        setReqCity(tpl.city);
+                        setReqMarket(tpl.market);
+                        setReqCategory(tpl.category);
+                        setReqQuantity(tpl.quantity);
+                        setReqBudget(tpl.budget);
+                        setReqCommission(tpl.commission);
+                        setReqWeight(tpl.weight);
+                        setReqDesc(tpl.desc);
+                      }}
+                      className="px-3 py-1.5 text-xs font-semibold text-[#114B55] bg-white hover:bg-[#FAF5EB] border border-[#D8CFC0] hover:border-[#C7A163] rounded-lg transition-colors whitespace-nowrap"
+                    >
+                      + {tpl.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {initialDraft && (
               <div className="flex items-center gap-2 px-3.5 py-2.5 bg-[#FAF5EB] border border-[#E5C891] rounded-lg text-xs text-[#102A30]">
                 <Sparkles className="w-4 h-4 text-[#8F6B30] shrink-0" />
@@ -334,6 +494,22 @@ export function PublishModal({
                   placeholder="غوانجو، إيوو، إسطنبول..."
                   className="w-full px-3.5 py-2.5 text-sm border border-[#D8CFC0] rounded-lg bg-white text-[#102A30] focus:outline-none focus:ring-2 focus:ring-[#114B55]"
                 />
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  {(QUICK_CITY_BY_COUNTRY[reqCountry] || []).map((cityOpt) => (
+                    <button
+                      key={cityOpt}
+                      type="button"
+                      onClick={() => setReqCity(cityOpt)}
+                      className={`px-2 py-0.5 text-[11px] font-medium rounded border transition-colors ${
+                        reqCity === cityOpt
+                          ? 'bg-[#114B55] text-white border-[#114B55]'
+                          : 'bg-[#FAF8F3] text-[#4A6066] border-[#E6DFD1] hover:border-[#C7A163]'
+                      }`}
+                    >
+                      {cityOpt}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div>
                 <label className="block text-sm font-medium text-[#102A30] mb-1.5">
@@ -523,6 +699,34 @@ export function PublishModal({
           </form>
         ) : (
           <form onSubmit={handleTripSubmit} className="p-6 space-y-4">
+            <div className="p-3 rounded-xl bg-[#FAF8F3] border border-[#E6DFD1] space-y-2">
+              <div className="text-xs font-semibold text-[#102A30]">
+                تعبئة سريعة لمسار الرحلة:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {TRIP_QUICK_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    onClick={() => {
+                      setTripCountry(tpl.country);
+                      setTripCity(tpl.city);
+                      setTripMarkets(tpl.markets);
+                      setTripWeight(tpl.weight);
+                      setTripMinComm(tpl.minComm);
+                      setTripPercent(tpl.percent);
+                      setTripDimensions(
+                        getRecommendedDimensionsForWeight(Number(tpl.weight)).dimensionsCm,
+                      );
+                      setTripBio(tpl.bio);
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-[#114B55] bg-white hover:bg-[#FAF5EB] border border-[#D8CFC0] hover:border-[#C7A163] rounded-lg transition-colors whitespace-nowrap"
+                  >
+                    + {tpl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-[#102A30] mb-1.5">

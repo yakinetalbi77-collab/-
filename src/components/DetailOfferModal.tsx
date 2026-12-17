@@ -258,6 +258,34 @@ export function DetailOfferModal({
                     onChange={(e) => setProposedCommission(e.target.value)}
                     className="w-full px-3.5 py-2 text-sm font-mono tabular-nums border border-[#D8CFC0] rounded-lg bg-white text-[#102A30] focus:outline-none focus:ring-2 focus:ring-[#114B55]"
                   />
+                  <div className="flex flex-wrap gap-1.5 mt-1.5">
+                    {[
+                      {
+                        label: 'مقترح التاجر',
+                        value: selectedRequest.travelerCommissionUsd,
+                      },
+                      {
+                        label: '-10% (فرصة قبول أعلى)',
+                        value: Math.max(
+                          20,
+                          Math.round(selectedRequest.travelerCommissionUsd * 0.9),
+                        ),
+                      },
+                      {
+                        label: '+10%',
+                        value: Math.round(selectedRequest.travelerCommissionUsd * 1.1),
+                      },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => setProposedCommission(String(preset.value))}
+                        className="px-2 py-0.5 text-[11px] font-medium rounded border border-[#E6DFD1] bg-[#FAF8F3] hover:border-[#C7A163] text-[#102A30] transition-colors"
+                      >
+                        {preset.label} (${preset.value})
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#102A30] mb-1">
@@ -444,6 +472,30 @@ export function DetailOfferModal({
                   className="w-full px-3.5 py-2 text-sm border border-[#D8CFC0] rounded-lg bg-white text-[#102A30] focus:outline-none focus:ring-2 focus:ring-[#114B55]"
                 />
               </div>
+
+              {(() => {
+                const linkedReq = openRequests.find((r) => r.id === attachedRequestId);
+                const estBudget = linkedReq
+                  ? linkedReq.goodsBudgetUsd
+                  : Math.max(50, Number(customBudget) || 500);
+                const estComm = Math.max(
+                  selectedTrip.minCommissionUsd,
+                  Math.round((estBudget * selectedTrip.commissionRatePercent) / 100),
+                );
+                return (
+                  <div className="p-3.5 rounded-xl bg-[#FAF8F3] border border-[#E6DFD1] flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div>
+                      <span className="text-[#4A6066]">ملخص التكلفة بالضمان المالي:</span>
+                      <div className="font-bold text-[#102A30] font-mono tabular-nums mt-0.5">
+                        البضاعة ${estBudget} + عمولة المسافر ${estComm} = الإجمالي ${estBudget + estComm}
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#114B55]">
+                      تعود مع المسافر يوم {selectedTrip.returnDate}
+                    </span>
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center justify-end gap-3">
                 <button

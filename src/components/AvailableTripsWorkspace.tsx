@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
+  Globe2,
   LayoutGrid,
   Plane,
   Plus,
@@ -14,6 +15,7 @@ import { computeTripLuggageSummary } from '../utils/luggageCapacity';
 import { TrustBadge } from './TrustBadge';
 import { TripLuggageCapacity } from './TripLuggageCapacity';
 import { TripCalculator } from './TripCalculator';
+import { TradeCorridorsMap } from './TradeCorridorsMap';
 
 interface AvailableTripsWorkspaceProps {
   trips: TravelerTrip[];
@@ -34,7 +36,7 @@ type TripSortOption =
   | 'weight_desc'
   | 'commission_asc'
   | 'rating_desc';
-type ViewMode = 'cards' | 'table';
+type ViewMode = 'cards' | 'table' | 'map';
 
 const STATUS_LABELS: Record<TravelerTrip['status'], string> = {
   in_origin: 'متواجد بالمنشأ الآن',
@@ -277,6 +279,18 @@ export function AvailableTripsWorkspace({
                 <TableProperties className="w-3.5 h-3.5" />
                 <span>جدول مقارنة</span>
               </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('map')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap ${
+                  viewMode === 'map'
+                    ? 'bg-white text-[#114B55] shadow-xs'
+                    : 'text-[#4A6066] hover:text-[#114B55]'
+                }`}
+              >
+                <Globe2 className="w-3.5 h-3.5" />
+                <span>خريطة المسارات</span>
+              </button>
             </div>
           </div>
         </div>
@@ -341,6 +355,15 @@ export function AvailableTripsWorkspace({
             </button>
           </div>
         </div>
+      ) : viewMode === 'map' ? (
+        <TradeCorridorsMap
+          requests={[]}
+          trips={filteredAndSorted.map((item) => item.trip)}
+          initialLayer="trips"
+          selectedCountry={selectedCountry}
+          onSelectTrip={onBookTrip}
+          onFilterByCountry={(country) => onSelectCountry(country)}
+        />
       ) : viewMode === 'cards' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredAndSorted.map(({ trip, luggage, trust }) => (
